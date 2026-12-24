@@ -560,12 +560,14 @@ function render(v) {
   const t = v / MAX_KM, c = 1 - t;
 
   const SW = scene.clientWidth, SH = scene.clientHeight;
-  const w = Math.min(SW * 0.33, SH * 0.60 * 60 / 232);
-  const maxGap = Math.max(0, SW - 2 * w - 12), gap = t * maxGap;
-  const cxBoy = (SW - (2 * w + gap)) / 2 + w / 2;
-  boy.style.width = w + 'px'; girl.style.width = w + 'px';
-  boy.style.left = cxBoy + 'px'; girl.style.left = (SW - cxBoy) + 'px';
-  link.style.left = (cxBoy + w / 2) + 'px';
+  const wB = Math.min(SW * 0.34, SH * 0.62 * 60 / 232);
+  const wG = wB * (157 / 180);          // جنى أقصر من ياسين بنسبة 157/180
+  const maxGap = Math.max(0, SW - wB - wG - 12), gap = t * maxGap;
+  const left = (SW - (wB + gap + wG)) / 2;
+  const cxBoy = left + wB / 2, cxGirl = left + wB + gap + wG / 2;
+  boy.style.width = wB + 'px'; girl.style.width = wG + 'px';
+  boy.style.left = cxBoy + 'px'; girl.style.left = cxGirl + 'px';
+  link.style.left = (left + wB) + 'px';
   link.style.width = Math.max(0, gap) + 'px';
 
   const txt = v % 1 === 0 ? String(v) : v.toFixed(1);
