@@ -231,6 +231,12 @@ input[type=range]::-moz-range-thumb{width:26px; height:26px; border-radius:50%;
 .letter .fromLine{margin:10px 0 0; font-size:13px; font-weight:700; color:#ffd9ea;
   text-shadow:0 0 10px rgba(255,127,178,.85)}
 
+.songLoad{position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom) + 96px); transform:translateX(-50%);
+  z-index:30; padding:7px 14px; border-radius:999px; font-size:12px; color:#ffe6f1;
+  background:rgba(20,8,26,.75); border:1px solid rgba(255,160,200,.45);
+  box-shadow:0 0 18px rgba(255,127,178,.45); transition:opacity .5s ease, transform .5s ease}
+.songLoad.done{opacity:0; transform:translateX(-50%) translateY(8px); pointer-events:none}
+
 </style>
 </head>
 <body>
@@ -346,6 +352,8 @@ input[type=range]::-moz-range-thumb{width:26px; height:26px; border-radius:50%;
   <div class="person girl" id="girl"><div class="fig" id="figGirl"></div><div class="name">جنى</div><div class="ht">157 سم</div></div>
   </main>
 
+<div class="songLoad" id="songLoad">🎵 بتحمّل الأغنية…</div>
+
 <footer class="controls">
   <p class="mood" id="mood"></p>
   <div class="readout"><b id="kmBig">51</b><i>كم</i></div>
@@ -442,7 +450,7 @@ function personSVG(kind) {
 const SONG = {
   src: "song.mp3",                // ملف الأغنية
   title: "Right Here Waiting — Richard Marx",
-  startAt: 66                     // الثانية اللي تبدأ منها
+  startAt: 0                      // الملف نفسه مقصوص من 1:06
 };
 const MAX_KM = 51;
 
@@ -636,7 +644,11 @@ window.addEventListener('resize', () => render(parseFloat(slider.value)));
     if (!au.paused) { au.pause(); return; }
     start();
   });
-  au.addEventListener('play', () => btn.classList.add('on'));
+  const load = document.getElementById('songLoad');
+  const hideLoad = () => { if (load) load.classList.add('done'); };
+  au.addEventListener('canplay', hideLoad, { once: true });
+  au.addEventListener('playing', hideLoad, { once: true });
+  au.addEventListener('play', () => { hideLoad(); btn.classList.add('on'); });
   au.addEventListener('pause', () => btn.classList.remove('on'));
   au.addEventListener('ended', () => { au.currentTime = SONG.startAt; au.play().catch(() => {}); });
   au.addEventListener('timeupdate', () => {
