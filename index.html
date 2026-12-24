@@ -712,6 +712,10 @@ window.addEventListener('resize', () => render(parseFloat(slider.value)));
   };
 })();
 
+/* رسم أول مرة بعد ما الصفحة تخلص تحميل (وبعد أي تغيير في حجم الشاشة) */
+window.addEventListener('load', () => render(parseFloat(slider.value)));
+window.addEventListener('orientationchange', () => setTimeout(() => render(parseFloat(slider.value)), 300));
+
 </script>
 </body>
 </html>
