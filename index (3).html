@@ -1,0 +1,690 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1030">
+<title>المسافة بينا</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;600;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0}
+:root{
+  --sky1:#120a2e; --sky2:#2a1a4d; --glow:rgba(255,140,190,.35);
+  --star:.9; --moon:1; --cloud:0; --rain:0;
+  --ink:#fdf3ff; --accent:#ff7fb2; --hills:#160f30;
+  --h:1;
+}
+body{
+  min-height:100svh; min-height:100dvh; overflow:hidden;
+  font-family:"Baloo Bhaijaan 2","Segoe UI",Tahoma,sans-serif;
+  color:var(--ink);
+  background:var(--sky2);
+  -webkit-tap-highlight-color:transparent;
+  user-select:none; -webkit-user-select:none;
+  display:flex; flex-direction:column;
+}
+
+/* ---------- sky ---------- */
+.sky{position:fixed; inset:0; z-index:0; overflow:hidden;
+  background:
+    radial-gradient(120% 70% at 50% 108%, var(--glow), transparent 60%),
+    linear-gradient(180deg, var(--sky1) 0%, var(--sky2) 58%, var(--hills) 100%);
+  transition:background .35s linear;
+}
+.stars,.rain,.clouds{position:absolute; inset:0; pointer-events:none}
+.star{position:absolute; width:3px; height:3px; border-radius:50%;
+  background:#fff; opacity:calc(var(--star) * var(--o));
+  box-shadow:0 0 6px rgba(255,255,255,.85);
+  animation:twinkle var(--d) ease-in-out infinite alternate;}
+@keyframes twinkle{from{transform:scale(.6); opacity:calc(var(--star)*var(--o)*.45)} to{transform:scale(1.15); opacity:calc(var(--star)*var(--o))}}
+.star.big{width:4.5px;height:4.5px}
+
+.moonWrap{position:absolute; top:5%; inset-inline-end:9%; width:min(30vw,120px);
+  opacity:var(--moon); transform:scale(calc(.85 + .15*var(--moon)));
+  transition:opacity .4s linear, transform .4s linear; pointer-events:none}
+.moon{width:100%; height:auto; display:block}
+
+.clouds{opacity:var(--cloud); transition:opacity .4s linear}
+.cloud{position:absolute; height:38px; width:120px; border-radius:40px;
+  background:rgba(150,160,200,.16); filter:blur(6px); animation:drift linear infinite}
+.cloud::before,.cloud::after{content:""; position:absolute; border-radius:50%;
+  background:inherit}
+.cloud::before{width:60px;height:60px;top:-22px;left:18px}
+.cloud::after{width:44px;height:44px;top:-16px;right:22px}
+@keyframes drift{from{transform:translateX(-10%)} to{transform:translateX(10%)}}
+
+.rain{opacity:var(--rain); transition:opacity .4s linear}
+.drop{position:absolute; top:-12%; width:1.5px; height:16px; border-radius:2px;
+  background:linear-gradient(180deg, rgba(190,215,255,0), rgba(190,215,255,.75));
+  animation:fall linear infinite}
+@keyframes fall{from{transform:translateY(-20vh)} to{transform:translateY(120vh)}}
+
+.hills{position:absolute; inset-inline:0; bottom:0; height:26%;
+  background:
+    radial-gradient(60% 100% at 12% 100%, var(--hills) 60%, transparent 61%),
+    radial-gradient(70% 100% at 88% 100%, var(--hills) 60%, transparent 61%),
+    linear-gradient(180deg, transparent, var(--hills) 45%);
+  opacity:.95}
+
+/* ---------- header ---------- */
+.top{position:relative; z-index:3; text-align:center; padding:calc(env(safe-area-inset-top) + 14px) 16px 0}
+.top h1{margin:0; font-size:clamp(20px,6vw,30px); font-weight:800; letter-spacing:.3px;
+  text-shadow:0 2px 18px rgba(255,120,180,.45)}
+.hint{margin:2px 0 0; font-size:clamp(12px,3.4vw,15px); opacity:.72}
+
+/* ---------- scene ---------- */
+.scene{position:relative; z-index:2; flex:1 1 auto; direction:ltr;
+  min-height:0; margin-top:6px}
+.fx{position:absolute; inset:0; overflow:hidden; pointer-events:none}
+.person{position:absolute; bottom:13%; width:30%; transform:translateX(-50%);
+  transition:filter .4s linear}
+.fig{width:100%; line-height:0}
+.fig svg{width:100%; height:auto; display:block; overflow:visible}
+
+.boy{z-index:3}
+.girl{z-index:3}
+.bob{animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.shiver{animation:shiver .35s ease-in-out infinite}
+@keyframes shiver{0%,100%{transform:translate(0,0)}25%{transform:translate(-1.5px,1px)}75%{transform:translate(1.5px,-1px)}}
+
+/* face layers */
+.f{transition:opacity .25s linear}
+.tear{animation:tear 1.6s linear infinite}
+.tear.d2{animation-delay:.8s}
+@keyframes tear{0%{opacity:0; transform:translateY(0)}15%{opacity:.95}100%{opacity:0; transform:translateY(16px)}}
+
+/* link + badge */
+.link{position:absolute; top:22%; height:0; z-index:2; opacity:.9}
+.dash{position:absolute; inset-inline:0; top:0; border-top:2px dashed rgba(255,255,255,.45);
+  transform:translateY(-1px)}
+.badge{position:absolute; left:50%; top:22%; transform:translate(-50%,-50%); z-index:4;
+  display:flex; align-items:baseline; gap:3px; padding:7px 14px 8px; border-radius:999px;
+  background:rgba(10,8,30,.5); border:1px solid rgba(255,255,255,.22);
+  backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+  box-shadow:0 6px 22px rgba(0,0,0,.35), 0 0 24px var(--glow);
+  transition:box-shadow .3s linear}
+.badge b{font-size:clamp(18px,5.4vw,24px); font-weight:800; color:#fff}
+.badge i{font-style:normal; font-size:12px; opacity:.8}
+
+.mood{margin:0 0 2px; text-align:center; font-size:clamp(13px,3.9vw,17px);
+  font-weight:600; color:#fff; opacity:.95; text-shadow:0 2px 14px rgba(0,0,0,.6)}
+
+/* floating hearts / sparkles */
+.heart{position:absolute; bottom:0; font-size:16px; animation:rise linear forwards;
+  pointer-events:none; will-change:transform,opacity}
+@keyframes rise{0%{opacity:0; transform:translateY(0) scale(.6)}
+  20%{opacity:.95} 100%{opacity:0; transform:translateY(-160px) scale(1.15)}}
+
+/* ---------- controls ---------- */
+.controls{position:relative; z-index:5; padding:6px 18px calc(env(safe-area-inset-bottom) + 14px);
+  text-align:center; background:linear-gradient(180deg, transparent, rgba(6,4,18,.55) 40%)}
+.readout{display:flex; align-items:baseline; justify-content:center; gap:4px; margin-bottom:2px}
+.readout b{font-size:clamp(26px,8.5vw,38px); font-weight:800; line-height:1;
+  background:linear-gradient(180deg,#fff,var(--accent)); -webkit-background-clip:text;
+  background-clip:text; color:transparent}
+.readout i{font-style:normal; font-size:14px; opacity:.8}
+.sliderWrap{padding:6px 2px 0}
+input[type=range]{-webkit-appearance:none; appearance:none; width:100%; height:34px;
+  background:transparent; margin:0; direction:rtl}
+input[type=range]::-webkit-slider-runnable-track{height:10px; border-radius:999px;
+  background:linear-gradient(90deg, rgba(255,255,255,.22), var(--accent));
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.4), 0 0 16px var(--glow)}
+input[type=range]::-moz-range-track{height:10px; border-radius:999px;
+  background:linear-gradient(90deg, rgba(255,255,255,.22), var(--accent))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; appearance:none;
+  width:30px; height:30px; margin-top:-10px; border-radius:50%;
+  background:radial-gradient(circle at 35% 30%, #fff, #ffd0e2 45%, var(--accent) 100%);
+  border:2px solid rgba(255,255,255,.9); box-shadow:0 3px 12px rgba(0,0,0,.45), 0 0 18px var(--glow);
+  cursor:pointer}
+input[type=range]::-moz-range-thumb{width:26px; height:26px; border-radius:50%;
+  background:radial-gradient(circle at 35% 30%, #fff, #ffd0e2 45%, var(--accent) 100%);
+  border:2px solid rgba(255,255,255,.9); box-shadow:0 3px 12px rgba(0,0,0,.45)}
+.ends{display:flex; justify-content:space-between; font-size:12px; opacity:.65; margin-top:-2px}
+
+/* music toggle */
+.musicBtn{position:fixed; top:calc(env(safe-area-inset-top) + 12px); inset-inline-start:14px; z-index:9;
+  width:40px; height:40px; border-radius:50%; border:1px solid rgba(255,255,255,.25);
+  background:rgba(10,8,30,.45); color:#fff; font-size:17px; line-height:1;
+  backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); cursor:pointer}
+.musicBtn.on{background:var(--accent); color:#1a0a1a; box-shadow:0 0 18px var(--glow)}
+
+/* names */
+.person .name{position:absolute; inset-inline:0; bottom:-28px; text-align:center;
+  font-size:clamp(14px,4.2vw,18px); font-weight:800; letter-spacing:.5px;
+  text-shadow:0 2px 12px rgba(0,0,0,.6)}
+.person .ht{position:absolute; inset-inline:0; bottom:-47px; text-align:center;
+  font-size:clamp(10px,3vw,12px); opacity:.7}
+
+/* ---------- lock screen ---------- */
+.lock{position:fixed; inset:0; z-index:60; display:flex; align-items:center; justify-content:center;
+  background:radial-gradient(circle at 50% 25%, #3a1038, #0a0618 70%);
+  transition:opacity .7s ease}
+.lock.hide{opacity:0; pointer-events:none}
+.lockCard{width:min(86vw,340px); text-align:center; padding:26px 20px; border-radius:24px;
+  background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.16);
+  backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+  box-shadow:0 14px 50px rgba(0,0,0,.55), 0 0 34px rgba(255,127,178,.25)}
+.lockCard h2{margin:0 0 2px; font-size:32px; font-weight:800;
+  text-shadow:0 0 18px rgba(255,127,178,.75)}
+.lockCard .sub{margin:0 0 16px; font-size:13px; opacity:.72}
+.lockCard input{width:100%; padding:12px 14px; border-radius:14px; border:1px solid rgba(255,255,255,.22);
+  background:rgba(0,0,0,.32); color:#fff; font:inherit; font-size:16px; text-align:center; outline:none}
+.lockCard input:focus{border-color:var(--accent); box-shadow:0 0 0 3px rgba(255,127,178,.18)}
+.lockCard button{margin-top:12px; width:100%; padding:12px; border:0; border-radius:14px; font:inherit;
+  font-weight:800; font-size:16px; color:#2a0a1c; cursor:pointer;
+  background:linear-gradient(180deg,#ffd7e8,#ff7fb2); box-shadow:0 6px 20px rgba(255,127,178,.35)}
+.err{margin:10px 0 0; min-height:18px; font-size:13px; color:#ffb3b3}
+
+/* ---------- envelope ---------- */
+.envWrap{position:fixed; inset:0; z-index:40; display:flex; align-items:center; justify-content:center;
+  padding:20px; background:rgba(8,3,14,.5); backdrop-filter:blur(2px); -webkit-backdrop-filter:blur(2px);
+  opacity:0; pointer-events:none; transform:scale(.96);
+  transition:opacity .45s ease, transform .45s cubic-bezier(.2,1.3,.35,1)}
+.envWrap.show{opacity:1; pointer-events:auto; transform:scale(1)}
+.envWrap .stack{position:relative; display:flex; align-items:center; justify-content:center}
+.envelope{position:relative; width:min(70vw,290px); aspect-ratio:1.55; border-radius:16px;
+  padding:12px 14px; display:flex; flex-direction:column; justify-content:space-between;
+  background:linear-gradient(155deg,#40123a,#230a20);
+  border:1px solid rgba(255,160,200,.55); cursor:pointer;
+  box-shadow:0 0 26px rgba(255,127,178,.5), inset 0 0 34px rgba(255,127,178,.14);
+  animation:envPulse 3.2s ease-in-out infinite}
+@keyframes envPulse{0%,100%{box-shadow:0 0 20px rgba(255,127,178,.35), inset 0 0 34px rgba(255,127,178,.12)}
+  50%{box-shadow:0 0 42px rgba(255,127,178,.75), inset 0 0 40px rgba(255,127,178,.2)}}
+.envelope .to{font-size:15px; font-weight:700; color:#ffdcec;
+  text-shadow:0 0 10px rgba(255,127,178,.95), 0 0 22px rgba(255,127,178,.6)}
+.envelope .from{font-size:12px; opacity:.85}
+.envelope::after{content:""; position:absolute; inset:auto 0 0 0; height:56%;
+  border-radius:0 0 16px 16px;
+  background:linear-gradient(180deg, rgba(255,127,178,.12), rgba(255,127,178,.03));
+  clip-path:polygon(0 0,50% 42%,100% 0,100% 100%,0 100%); pointer-events:none}
+.envelope.dim{opacity:.35; transition:opacity .35s}
+
+.letter{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%) scale(.9);
+  width:min(82vw,330px); padding:22px 18px; border-radius:20px; text-align:center;
+  background:rgba(20,9,26,.95); opacity:0; pointer-events:none; z-index:24;
+  transition:opacity .4s ease, transform .4s ease}
+.letter.show{opacity:1; transform:translate(-50%,-50%) scale(1); pointer-events:auto}
+.letter{box-shadow:0 0 26px rgba(255,127,178,.35), inset 0 0 40px rgba(255,127,178,.10);
+  border:1px solid rgba(255,160,200,.45)}
+.rose{display:block; width:64px; height:auto; margin:2px auto 0; filter:drop-shadow(0 0 8px rgba(255,127,178,.75));
+  animation:roseGlow 3.6s ease-in-out infinite}
+.rose-sm{width:52px; margin:14px auto 0; animation:roseSpinGlow 16s linear infinite}
+@keyframes roseSpinGlow{0%{transform:rotate(0deg); filter:drop-shadow(0 0 6px rgba(255,127,178,.6))}
+  50%{filter:drop-shadow(0 0 16px rgba(255,127,178,.95)) drop-shadow(0 0 26px rgba(185,139,255,.5))}
+  100%{transform:rotate(360deg); filter:drop-shadow(0 0 6px rgba(255,127,178,.6))}}
+@keyframes roseGlow{0%,100%{filter:drop-shadow(0 0 6px rgba(255,127,178,.55))}
+  50%{filter:drop-shadow(0 0 14px rgba(255,127,178,.95)) drop-shadow(0 0 22px rgba(185,139,255,.5))}}
+.letter p{margin:0 0 8px; line-height:1.75}
+.letter .l1,.letter .l2{font-size:clamp(15px,4.4vw,18px); color:#fff;
+  text-shadow:0 0 12px rgba(255,140,190,.85)}
+.letter .l3{margin-top:14px; font-size:clamp(20px,5.8vw,26px); font-weight:800; color:#ffe0ee;
+  text-shadow:0 0 14px rgba(255,127,178,.95), 0 0 30px rgba(255,127,178,.6);
+  animation:neonPulse 2.4s ease-in-out infinite}
+@keyframes neonPulse{0%,100%{text-shadow:0 0 10px rgba(255,127,178,.7)}
+  50%{text-shadow:0 0 24px rgba(255,127,178,1), 0 0 36px rgba(140,240,255,.55)}}
+.letter .sig{margin:12px 0 0; font-size:11px; opacity:.6}
+
+</style>
+</head>
+<body>
+
+<div class="lock" id="lock">
+  <div class="lockCard">
+    <h2>ادخلي</h2>
+    <p class="sub">اكتبي الباسورد وادخلي 🌷</p>
+    <input id="pw" type="password" inputmode="text" autocomplete="off" placeholder="الباسورد">
+    <button id="go" type="button">ادخلي</button>
+    <p class="err" id="err"></p>
+  </div>
+</div>
+
+<div class="envWrap" id="envWrap">
+  <div class="stack">
+  <div class="envelope" id="envelope">
+    <div class="to">من القلب 💗</div>
+    <svg class="rose" viewBox="0 0 120 160" aria-hidden="true">
+      <defs>
+        <linearGradient id="roseG" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#ff9ecb"/>
+          <stop offset="55%" stop-color="#ff6fae"/>
+          <stop offset="100%" stop-color="#b98bff"/>
+        </linearGradient>
+        <filter id="roseGlow" x="-60%" y="-60%" width="220%" height="220%">
+          <feGaussianBlur stdDeviation="3.4" result="b"/>
+          <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+      <g fill="none" stroke="url(#roseG)" stroke-width="3" stroke-linecap="round"
+         stroke-linejoin="round" filter="url(#roseGlow)">
+        <path d="M60 150V86"/>
+        <path d="M60 128c-16 2-26-6-30-18 14-2 26 6 30 18z"/>
+        <path d="M60 112c14 0 24-8 27-19-13-1-24 7-27 19z"/>
+        <path d="M60 88c-19 0-30-13-30-29 0-17 13-31 30-31s30 14 30 31c0 16-11 29-30 29z"/>
+        <path d="M60 88c-8 0-14-8-14-17 0-11 6-19 14-19s14 8 14 19c0 9-6 17-14 17z"/>
+        <path d="M60 88V52"/>
+        <path d="M60 70c-6 0-11-5-11-11"/>
+        <path d="M60 70c6 0 11-5 11-11"/>
+      </g>
+    </svg>
+    <div class="from">من ياسين</div>
+  </div>
+  <div class="letter" id="letter">    <p class="l1">مهما كانت المسافة بينا</p>
+    <p class="l2">قلوبنا لسه قريبة من بعض</p>
+    <p class="l3">بحبك يا جنى</p>
+    <p class="sig">اقفلي الرسالة بلمسة</p>
+    <svg class="rose rose-sm" viewBox="0 0 120 160" aria-hidden="true">
+      <defs>
+        <linearGradient id="roseG" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#ff9ecb"/>
+          <stop offset="55%" stop-color="#ff6fae"/>
+          <stop offset="100%" stop-color="#b98bff"/>
+        </linearGradient>
+        <filter id="roseGlow" x="-60%" y="-60%" width="220%" height="220%">
+          <feGaussianBlur stdDeviation="3.4" result="b"/>
+          <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+      <g fill="none" stroke="url(#roseG)" stroke-width="3" stroke-linecap="round"
+         stroke-linejoin="round" filter="url(#roseGlow)">
+        <path d="M60 150V86"/>
+        <path d="M60 128c-16 2-26-6-30-18 14-2 26 6 30 18z"/>
+        <path d="M60 112c14 0 24-8 27-19-13-1-24 7-27 19z"/>
+        <path d="M60 88c-19 0-30-13-30-29 0-17 13-31 30-31s30 14 30 31c0 16-11 29-30 29z"/>
+        <path d="M60 88c-8 0-14-8-14-17 0-11 6-19 14-19s14 8 14 19c0 9-6 17-14 17z"/>
+        <path d="M60 88V52"/>
+        <path d="M60 70c-6 0-11-5-11-11"/>
+        <path d="M60 70c6 0 11-5 11-11"/>
+      </g>
+    </svg>
+
+  </div>
+  </div>
+</div>
+
+<div class="sky">
+  <div class="stars" id="stars"></div>
+  <div class="moonWrap" id="moonWrap">
+    <svg class="moon" viewBox="0 0 120 120" aria-hidden="true">
+      <defs>
+        <radialGradient id="moonGrad" cx="38%" cy="34%" r="70%">
+          <stop offset="0%" stop-color="#fffdf3"/>
+          <stop offset="70%" stop-color="#ffeec2"/>
+          <stop offset="100%" stop-color="#f4d79a"/>
+        </radialGradient>
+        <filter id="moonGlow" x="-60%" y="-60%" width="220%" height="220%">
+          <feGaussianBlur stdDeviation="7" result="b"/>
+          <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+      <path filter="url(#moonGlow)" fill="url(#moonGrad)"
+        d="M78 12a46 46 0 1 0 0 88 38 38 0 1 1 0-88z"/>
+    </svg>
+  </div>
+  <div class="clouds" id="clouds"></div>
+  <div class="rain" id="rain"></div>
+  <div class="hills"></div>
+</div>
+
+<header class="top">
+  <h1>المسافة بينا</h1>
+  <p class="hint" id="hint">حرّك الشريط تحت وشوف</p>
+</header>
+
+<main class="scene" id="scene">
+  <div class="fx" id="fx"></div>
+  <div class="link" id="link"><span class="dash" id="dash"></span></div>
+  <div class="badge" id="badge"><b id="kmBadge">51</b><i>كم</i></div>
+  <div class="person boy" id="boy"><div class="fig" id="figBoy"></div><div class="name">ياسين</div><div class="ht">180 سم</div></div>
+  <div class="person girl" id="girl"><div class="fig" id="figGirl"></div><div class="name">جنى</div><div class="ht">157 سم</div></div>
+  </main>
+
+<footer class="controls">
+  <p class="mood" id="mood"></p>
+  <div class="readout"><b id="kmBig">51</b><i>كم</i></div>
+  <div class="sliderWrap">
+    <input id="slider" type="range" min="0" max="51" step="0.5" value="51" aria-label="المسافة بالكيلومتر">
+  </div>
+  <div class="ends"><span>جنب بعض</span><span>بعيد</span></div>
+</footer>
+
+<script>
+/* Builds the two characters as SVG. Faces are three layers (happy / calm / sad)
+   that the app cross-fades based on how close the two are. */
+function personSVG(kind) {
+  const isGirl = kind === 'girl';
+  const skin = isGirl ? '#fbd8bd' : '#f4c9a4';
+  const skinShade = isGirl ? '#eec0a2' : '#e0ad86';
+  const hair = isGirl ? '#2a1a2b' : '#231a26';
+  const cloth = isGirl ? '#e8518f' : '#3f6fd6';
+  const cloth2 = isGirl ? '#c93c78' : '#325cb4';
+  const blush = isGirl ? '#ff8fb6' : '#ff9d9d';
+
+  const eyes = (cx) => `<circle cx="${cx}" cy="52" r="2.9" fill="#2b1d24"/>`;
+  const tears = `
+    <g class="tear"><path d="M40 58c0 0-3 5 0 7 3-2 0-7 0-7z" fill="#8fd6ff"/></g>
+    <g class="tear d2"><path d="M60 58c0 0-3 5 0 7 3-2 0-7 0-7z" fill="#8fd6ff"/></g>`;
+
+  const happy = `
+    <g class="f f-happy">
+      <path d="M37 52q4.5-7 9 0" fill="none" stroke="#2b1d24" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M54 52q4.5-7 9 0" fill="none" stroke="#2b1d24" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M43 62q7 9 14 0" fill="none" stroke="#2b1d24" stroke-width="2.6" stroke-linecap="round"/>
+      <circle cx="35" cy="60" r="4.6" fill="${blush}" opacity=".55"/>
+      <circle cx="65" cy="60" r="4.6" fill="${blush}" opacity=".55"/>
+    </g>`;
+
+  const calm = `
+    <g class="f f-calm">
+      ${eyes(41.5)}${eyes(58.5)}
+      <path d="M44 64q6 3.5 12 0" fill="none" stroke="#2b1d24" stroke-width="2.4" stroke-linecap="round"/>
+      <circle cx="36" cy="60" r="4" fill="${blush}" opacity=".3"/>
+      <circle cx="64" cy="60" r="4" fill="${blush}" opacity=".3"/>
+    </g>`;
+
+  const sad = `
+    <g class="f f-sad">
+      <path d="M35 44q6-3 11 .5" fill="none" stroke="#2b1d24" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M65 44q-6-3-11 .5" fill="none" stroke="#2b1d24" stroke-width="2.2" stroke-linecap="round"/>
+      ${eyes(41.5)}${eyes(58.5)}
+      <path d="M43 68q7-8 14 0" fill="none" stroke="#2b1d24" stroke-width="2.6" stroke-linecap="round"/>
+      ${tears}
+    </g>`;
+
+  const hairBack = isGirl
+    ? `<path d="M50 18c-19 0-27 14-27 30 0 20 3 34 3 44 0 6-4 9-4 9h56s-4-3-4-9c0-10 3-24 3-44 0-16-8-30-27-30z" fill="${hair}"/>`
+    : '';
+
+  const hairFront = isGirl
+    ? `<path d="M50 20c-14 0-23 9-24 22 4-7 9-10 12-10-1 6 2 11 6 12 8-2 17-2 24 0 4-2 6-7 5-13 4 1 8 5 10 12 1-14-8-23-23-23z" fill="${hair}"/>
+       <circle cx="72" cy="30" r="5" fill="#ff8fb6"/>`
+    : `<path d="M50 20c-14 0-23 9-24 22 3-8 8-12 12-12-1 5 1 9 4 10 3-4 12-6 18-4 4 1 6 3 7 6 3-1 5-4 5-8 3 2 5 5 6 9 1-13-8-23-28-23z" fill="${hair}"/>`;
+
+  const body = isGirl
+    ? `<path d="M35 84h30l12 62c-9 4-45 4-54 0z" fill="${cloth}"/>
+       <path d="M35 84h30l4 20H31z" fill="${cloth2}" opacity=".55"/>`
+    : `<rect x="33" y="84" width="34" height="60" rx="13" fill="${cloth}"/>
+       <rect x="33" y="84" width="34" height="16" rx="8" fill="${cloth2}" opacity=".45"/>`;
+
+  return `
+<svg viewBox="20 0 60 232" role="img" aria-label="${isGirl ? 'البنت' : 'الولد'}">
+  <ellipse cx="50" cy="225" rx="26" ry="6" fill="#000" opacity=".28"/>
+  ${hairBack}
+  <!-- legs -->
+  <rect x="39" y="140" width="9" height="82" rx="4.5" fill="${skinShade}"/>
+  <rect x="52" y="140" width="9" height="82" rx="4.5" fill="${skinShade}"/>
+  <rect x="36" y="214" width="14" height="9" rx="4.5" fill="#2a2233"/>
+  <rect x="50" y="214" width="14" height="9" rx="4.5" fill="#2a2233"/>
+  ${body}
+  <!-- arms -->
+  <rect x="22" y="90" width="9" height="46" rx="4.5" fill="${cloth2}" class="arm-l"/>
+  <rect x="69" y="90" width="9" height="46" rx="4.5" fill="${cloth2}" class="arm-r"/>
+  <circle cx="26.5" cy="138" r="5.6" fill="${skin}"/>
+  <circle cx="73.5" cy="138" r="5.6" fill="${skin}"/>
+  <!-- neck + head -->
+  <rect x="45" y="70" width="10" height="16" rx="5" fill="${skinShade}"/>
+  <circle cx="50" cy="52" r="27" fill="${skin}"/>
+  ${hairFront}
+  ${happy}${calm}${sad}
+</svg>`;
+}
+
+</script>
+<script>
+/* ====== إعدادات سريعة ====== */
+const SONG = {
+  src: "song.mp3",                // ملف الأغنية
+  title: "Right Here Waiting — Richard Marx",
+  startAt: 66                     // الثانية اللي تبدأ منها
+};
+const MAX_KM = 51;
+
+/* ====== عناصر ====== */
+const $ = (id) => document.getElementById(id);
+const scene = $('scene'), slider = $('slider');
+const boy = $('boy'), girl = $('girl'), dash = $('dash'), link = $('link');
+const kmBadge = $('kmBadge'), kmBig = $('kmBig'), mood = $('mood'), fx = $('fx');
+const root = document.documentElement;
+
+$('figBoy').innerHTML = personSVG('boy');
+$('figGirl').innerHTML = personSVG('girl');
+
+/* ====== نجوم + سحاب + مطر ====== */
+(function buildSky() {
+  const stars = $('stars');
+  for (let i = 0; i < 80; i++) {
+    const s = document.createElement('i');
+    s.className = 'star' + (Math.random() > 0.86 ? ' big' : '');
+    s.style.left = Math.random() * 100 + '%';
+    s.style.top = Math.random() * 62 + '%';
+    s.style.setProperty('--o', (0.35 + Math.random() * 0.65).toFixed(2));
+    s.style.setProperty('--d', (1.6 + Math.random() * 3).toFixed(2) + 's');
+    s.style.animationDelay = (-Math.random() * 4).toFixed(2) + 's';
+    stars.appendChild(s);
+  }
+  const clouds = $('clouds');
+  for (let i = 0; i < 6; i++) {
+    const c = document.createElement('div');
+    c.className = 'cloud';
+    c.style.top = 6 + Math.random() * 30 + '%';
+    c.style.left = Math.random() * 90 + '%';
+    c.style.animationDuration = (14 + Math.random() * 16).toFixed(1) + 's';
+    c.style.animationDelay = (-Math.random() * 12).toFixed(1) + 's';
+    clouds.appendChild(c);
+  }
+  const rain = $('rain');
+  for (let i = 0; i < 55; i++) {
+    const d = document.createElement('i');
+    d.className = 'drop';
+    d.style.left = Math.random() * 100 + '%';
+    d.style.animationDuration = (0.7 + Math.random() * 0.7).toFixed(2) + 's';
+    d.style.animationDelay = (-Math.random() * 2).toFixed(2) + 's';
+    d.style.opacity = (0.35 + Math.random() * 0.5).toFixed(2);
+    rain.appendChild(d);
+  }
+})();
+
+/* ====== ألوان المشهد ====== */
+const PAL = {
+  near: { sky1: '#3b1038', sky2: '#7d2452', glow: '255,120,175,.50', accent: '#ff6fae', hills: '#2a0f28' },
+  mid:  { sky1: '#1b0f3d', sky2: '#3d2266', glow: '255,150,130,.26', accent: '#ff8fb0', hills: '#1c1134' },
+  far:  { sky1: '#04061b', sky2: '#0b1132', glow: '90,120,255,.14', accent: '#8e9ce8', hills: '#07091d' }
+};
+const hex = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+const mix = (a, b, k) => {
+  const A = hex(a), B = hex(b);
+  return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * k).toString(16).padStart(2, '0')).join('');
+};
+const mixGlow = (a, b, k) => {
+  const A = a.split(',').map(Number), B = b.split(',').map(Number);
+  return A.map((v, i) => (v + (B[i] - v) * k).toFixed(2)).join(',');
+};
+const pal = (t) => (t < 0.5
+  ? { k: 0, a: PAL.near, b: PAL.mid, f: t / 0.5 }
+  : { k: 1, a: PAL.mid, b: PAL.far, f: (t - 0.5) / 0.5 });
+
+/* ====== الوجوه ====== */
+const clamp = (v) => Math.min(1, Math.max(0, v));
+const smooth = (e0, e1, x) => { const k = clamp((x - e0) / (e1 - e0)); return k * k * (3 - 2 * k); };
+function setFaces(c) {
+  const happy = smooth(0.52, 0.92, c);
+  const sad = smooth(0.52, 0.92, 1 - c);
+  const calm = Math.max(0, 1 - happy - sad);
+  document.querySelectorAll('.f-happy').forEach((e) => (e.style.opacity = happy));
+  document.querySelectorAll('.f-calm').forEach((e) => (e.style.opacity = calm));
+  document.querySelectorAll('.f-sad').forEach((e) => (e.style.opacity = sad));
+}
+
+/* ====== قلوب طايرة ====== */
+let lastHeart = 0;
+function hearts(now, c) {
+  if (c < 0.3 || now - lastHeart < 520) return;
+  lastHeart = now;
+  if (Math.random() > c) return;
+  const h = document.createElement('span');
+  h.className = 'heart';
+  h.textContent = ['❤️', '💗', '💕', '✨'][Math.floor(Math.random() * 4)];
+  h.style.left = 12 + Math.random() * 76 + '%';
+  h.style.animationDuration = (2.6 + Math.random() * 1.8).toFixed(2) + 's';
+  h.style.fontSize = 12 + Math.random() * 12 + 'px';
+  fx.appendChild(h);
+  setTimeout(() => h.remove(), 4600);
+}
+
+/* ====== الرسم الأساسي ====== */
+const MOODS = [
+  [0, 'جنب بعض ❤️ مفيش بينا حاجة'],
+  [6, 'قريبين أوي ❤️'],
+  [15, 'لسه قريبين، بينا شوية'],
+  [27, 'بيننا مشوار… بس القلب قريب'],
+  [40, 'بعيدين… وحشتيني 😢'],
+  [51.01, 'آخر الدنيا والقلب بيعيط 😢']
+];
+
+function render(v) {
+  const t = v / MAX_KM, c = 1 - t;
+
+  const SW = scene.clientWidth, SH = scene.clientHeight;
+  const w = Math.min(SW * 0.33, SH * 0.60 * 60 / 232);
+  const maxGap = Math.max(0, SW - 2 * w - 12), gap = t * maxGap;
+  const cxBoy = (SW - (2 * w + gap)) / 2 + w / 2;
+  boy.style.width = w + 'px'; girl.style.width = w + 'px';
+  boy.style.left = cxBoy + 'px'; girl.style.left = (SW - cxBoy) + 'px';
+  link.style.left = (cxBoy + w / 2) + 'px';
+  link.style.width = Math.max(0, gap) + 'px';
+
+  const txt = v % 1 === 0 ? String(v) : v.toFixed(1);
+  kmBadge.textContent = txt;
+  kmBig.textContent = txt;
+
+  const p = pal(t);
+  root.style.setProperty('--sky1', mix(p.a.sky1, p.b.sky1, p.f));
+  root.style.setProperty('--sky2', mix(p.a.sky2, p.b.sky2, p.f));
+  root.style.setProperty('--hills', mix(p.a.hills, p.b.hills, p.f));
+  root.style.setProperty('--accent', mix(p.a.accent, p.b.accent, p.f));
+  root.style.setProperty('--glow', 'rgba(' + mixGlow(p.a.glow, p.b.glow, p.f) + ')');
+  root.style.setProperty('--star', (1 - t * 0.72).toFixed(2));
+  root.style.setProperty('--moon', (1 - t * 0.82).toFixed(2));
+  root.style.setProperty('--cloud', smooth(0.45, 0.95, t).toFixed(2));
+  root.style.setProperty('--rain', smooth(0.6, 1, t).toFixed(2));
+
+  setFaces(c);
+  const figB = boy.querySelector('svg'), figG = girl.querySelector('svg');
+  [figB, figG].forEach((s) => {
+    s.classList.toggle('bob', c > 0.6);
+    s.classList.toggle('shiver', c < 0.28);
+  });
+
+  let m = MOODS[0][1];
+  for (const [lim, text] of MOODS) if (v <= lim) { m = text; break; }
+  mood.textContent = m;
+
+  if (window.syncEnvelope) window.syncEnvelope(v);
+  requestAnimationFrame((n) => hearts(n, c));
+}
+
+slider.addEventListener('input', (e) => render(parseFloat(e.target.value)));
+window.addEventListener('resize', () => render(parseFloat(slider.value)));
+
+/* ====== الأغنية ====== */
+(function music() {
+  if (!SONG.src) return;
+  const a = new Audio(SONG.src);
+  a.loop = false;
+  a.preload = 'none';
+  const btn = document.createElement('button');
+  btn.className = 'musicBtn';
+  btn.type = 'button';
+  btn.setAttribute('aria-label', 'الموسيقى');
+  btn.textContent = '♪';
+  document.body.appendChild(btn);
+  let on = false;
+  btn.addEventListener('click', () => {
+    on = !on;
+    if (on) {
+      if (a.currentTime < SONG.startAt) a.currentTime = SONG.startAt;
+      a.play().catch(() => {});
+      btn.classList.add('on');
+    } else {
+      a.pause();
+      btn.classList.remove('on');
+    }
+  });
+  a.addEventListener('play', () => btn.classList.add('on'));
+  a.addEventListener('pause', () => btn.classList.remove('on'));
+  const start = () => {
+    if (!a.paused) return;
+    if (a.currentTime < SONG.startAt) a.currentTime = SONG.startAt;
+    a.play().catch(() => {});
+  };
+  document.addEventListener('pointerdown', start, { once: true });
+  document.addEventListener('touchstart', start, { once: true, passive: true });
+  // يشتغل من 1:06 لآخر الأغنية، ولو رجّعها قبل كده يرجع لنفس النقطة
+  a.addEventListener('ended', () => { a.currentTime = SONG.startAt; a.play().catch(() => {}); });
+  a.addEventListener('timeupdate', () => {
+    if (a.currentTime < SONG.startAt - 0.4) a.currentTime = SONG.startAt;
+  });
+})();
+
+render(parseFloat(slider.value));
+
+/* ====== شاشة الدخول ====== */
+(function lock() {
+  const PASS = 'مسافتنا';
+  const box = document.getElementById('lock');
+  const input = document.getElementById('pw');
+  const btn = document.getElementById('go');
+  const err = document.getElementById('err');
+  const norm = (s) => (s || '').replace(/\s+/g, ' ').trim();
+  const tryOpen = () => {
+    if (norm(input.value) === PASS) {
+      box.classList.add('hide');
+      setTimeout(() => { box.style.display = 'none'; }, 750);
+    } else {
+      err.textContent = 'الباسورد غلط، جربي تاني 🌷';
+      input.value = '';
+      input.focus();
+    }
+  };
+  btn.addEventListener('click', tryOpen);
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') tryOpen(); });
+})();
+
+/* ====== الظرف والرسالة ====== */
+(function envelope() {
+  const wrap = document.getElementById('envWrap');
+  const env = document.getElementById('envelope');
+  const letter = document.getElementById('letter');
+  let dismissed = false;
+
+  env.addEventListener('click', (e) => {
+    e.stopPropagation();
+    letter.classList.add('show');
+    env.classList.add('dim');
+  });
+  letter.addEventListener('click', (e) => {
+    e.stopPropagation();
+    letter.classList.remove('show');
+    env.classList.remove('dim');
+  });
+  wrap.addEventListener('click', () => {
+    dismissed = true;
+    letter.classList.remove('show');
+    env.classList.remove('dim');
+    wrap.classList.remove('show');
+  });
+
+  window.syncEnvelope = (v) => {
+    if (v > 1) dismissed = false;
+    const on = v <= 0.4 && !dismissed;
+    wrap.classList.toggle('show', on);
+    if (!on) { letter.classList.remove('show'); env.classList.remove('dim'); }
+  };
+})();
+
+</script>
+</body>
+</html>
