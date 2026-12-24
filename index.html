@@ -294,7 +294,7 @@ function personSVG(kind) {
 <script>
 /* ====== إعدادات سريعة ====== */
 const SONG = {
-  src: "",                       // ← حط هنا مسار/لينك ملف الأغنية (mp3) وهيشتغل لوحده
+  src: "song.mp3",                // ملف الأغنية
   title: "Right Here Waiting — Richard Marx",
   startAt: 66                     // الثانية اللي تبدأ منها
 };
@@ -450,7 +450,7 @@ window.addEventListener('resize', () => render(parseFloat(slider.value)));
 (function music() {
   if (!SONG.src) return;
   const a = new Audio(SONG.src);
-  a.loop = true;
+  a.loop = false;
   a.preload = 'none';
   const btn = document.createElement('button');
   btn.className = 'musicBtn';
@@ -472,6 +472,18 @@ window.addEventListener('resize', () => render(parseFloat(slider.value)));
   });
   a.addEventListener('play', () => btn.classList.add('on'));
   a.addEventListener('pause', () => btn.classList.remove('on'));
+  const start = () => {
+    if (!a.paused) return;
+    if (a.currentTime < SONG.startAt) a.currentTime = SONG.startAt;
+    a.play().catch(() => {});
+  };
+  document.addEventListener('pointerdown', start, { once: true });
+  document.addEventListener('touchstart', start, { once: true, passive: true });
+  // يشتغل من 1:06 لآخر الأغنية، ولو رجّعها قبل كده يرجع لنفس النقطة
+  a.addEventListener('ended', () => { a.currentTime = SONG.startAt; a.play().catch(() => {}); });
+  a.addEventListener('timeupdate', () => {
+    if (a.currentTime < SONG.startAt - 0.4) a.currentTime = SONG.startAt;
+  });
 })();
 
 render(parseFloat(slider.value));
