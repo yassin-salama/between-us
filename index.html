@@ -561,7 +561,7 @@ function render(v) {
 
   const SW = scene.clientWidth, SH = scene.clientHeight;
   const wB = Math.min(SW * 0.34, SH * 0.62 * 60 / 232);
-  const wG = wB * (157 / 180);          // جنى أقصر من ياسين بنسبة 157/180
+  const wG = wB * 0.91;                 // جنى أقصر من ياسين بشكل واضح لكن طبيعي
   const maxGap = Math.max(0, SW - wB - wG - 12), gap = t * maxGap;
   const left = (SW - (wB + gap + wG)) / 2;
   const cxBoy = left + wB / 2, cxGirl = left + wB + gap + wG / 2;
