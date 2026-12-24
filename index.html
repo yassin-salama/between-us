@@ -596,44 +596,53 @@ window.addEventListener('resize', () => render(parseFloat(slider.value)));
 /* ====== الأغنية ====== */
 (function music() {
   if (!SONG.src) return;
-  const a = new Audio(SONG.src);
-  a.loop = false;
-  a.preload = 'none';
+  const au = new Audio();
+  au.src = SONG.src;
+  au.loop = false;
+  au.preload = 'auto';
+  au.setAttribute('playsinline', '');
+  au.id = 'song';
+  au.style.display = 'none';
+  document.body.appendChild(au);
+  au.load();
+
   const btn = document.createElement('button');
   btn.className = 'musicBtn';
   btn.type = 'button';
   btn.setAttribute('aria-label', 'الموسيقى');
-  btn.textContent = '♪';
+  btn.textContent = '\u266a';
   document.body.appendChild(btn);
-  let on = false;
-  btn.addEventListener('click', () => {
-    on = !on;
-    if (on) {
-      if (a.currentTime < SONG.startAt) a.currentTime = SONG.startAt;
-      a.play().catch(() => {});
-      btn.classList.add('on');
-    } else {
-      a.pause();
-      btn.classList.remove('on');
-    }
-  });
-  a.addEventListener('play', () => btn.classList.add('on'));
-  a.addEventListener('pause', () => btn.classList.remove('on'));
-  const start = () => {
-    if (!a.paused) return;
-    if (a.currentTime < SONG.startAt) a.currentTime = SONG.startAt;
-    a.play().catch(() => {});
+
+  let started = false;
+  const seekToStart = () => {
+    try { if (Math.abs(au.currentTime - SONG.startAt) > 1) au.currentTime = SONG.startAt; } catch (e) {}
   };
-  document.addEventListener('pointerdown', start, { once: true });
-  document.addEventListener('touchstart', start, { once: true, passive: true });
-  // يشتغل من 1:06 لآخر الأغنية، ولو رجّعها قبل كده يرجع لنفس النقطة
-  a.addEventListener('ended', () => { a.currentTime = SONG.startAt; a.play().catch(() => {}); });
-  a.addEventListener('timeupdate', () => {
-    if (a.currentTime < SONG.startAt - 0.4) a.currentTime = SONG.startAt;
+  const start = () => {
+    if (started) return;
+    started = true;
+    if (au.readyState >= 1) seekToStart();
+    else au.addEventListener('loadedmetadata', seekToStart, { once: true });
+    au.play().catch(() => { started = false; });
+  };
+
+  /* أول لمسة في أي حتة (حتى شاشة الباسورد) تشغّل الأغنية على طول */
+  const kick = () => start();
+  ['pointerdown', 'touchstart', 'mousedown', 'keydown', 'click'].forEach((ev) =>
+    document.addEventListener(ev, kick, { capture: true, passive: true })
+  );
+
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (!au.paused) { au.pause(); return; }
+    start();
+  });
+  au.addEventListener('play', () => btn.classList.add('on'));
+  au.addEventListener('pause', () => btn.classList.remove('on'));
+  au.addEventListener('ended', () => { au.currentTime = SONG.startAt; au.play().catch(() => {}); });
+  au.addEventListener('timeupdate', () => {
+    if (au.currentTime < SONG.startAt - 0.6) au.currentTime = SONG.startAt;
   });
 })();
-
-render(parseFloat(slider.value));
 
 /* ====== شاشة الدخول ====== */
 (function lock() {
